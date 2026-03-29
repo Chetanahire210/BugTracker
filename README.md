@@ -180,7 +180,7 @@ GET /bugs/api/
 
 ```bash
 # Clone repository
-git clone https://github.com/your-username/bugtracker.git
+git clone https://github.com/Chetanahire210/bugtracker.git
 
 # Navigate into project
 cd bugtracker
