@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="bug-list-card">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">All Bugs</h4>
+
+        <!-- FILTER -->
+        <div class="dropdown">
+            <button class="btn btn-dark dropdown-toggle" data-bs-toggle="dropdown">
+                ⚙️ Filter
+            </button>
+
+            <div class="dropdown-menu p-3 shadow-sm">
+
+                <h6>Status</h6>
+                <a href="?status=Open{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}"
+                   class="dropdown-item {% if request.GET.status == 'Open' %}active{% endif %}">Open</a>
+
+                <a href="?status=In Progress{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}"
+                   class="dropdown-item {% if request.GET.status == 'In Progress' %}active{% endif %}">In Progress</a>
+
+                <a href="?status=Closed{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}"
+                   class="dropdown-item {% if request.GET.status == 'Closed' %}active{% endif %}">Closed</a>
+
+                <hr>
+
+                <h6>Priority</h6>
+                <a href="?priority=Low{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"
+                   class="dropdown-item {% if request.GET.priority == 'Low' %}active{% endif %}">Low</a>
+
+                <a href="?priority=Medium{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"
+                   class="dropdown-item {% if request.GET.priority == 'Medium' %}active{% endif %}">Medium</a>
+
+                <a href="?priority=High{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"
+                   class="dropdown-item {% if request.GET.priority == 'High' %}active{% endif %}">High</a>
+
+                <hr>
+
+                <a href="{% url 'bug_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                    Reset Filters
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SEARCH -->
+    <form method="GET" class="d-flex mb-3 gap-2">
+        <input type="text" name="search" value="{{ query|default:'' }}"
+               placeholder="🔍 Search bugs..."
+               class="form-control search-input">
+
+        <button class="btn btn-dark px-4">Search</button>
+    </form>
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+        <table class="table align-middle bug-table">
+
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Project</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for bug in bugs %}
+                <tr>
+
+                    <td class="fw-medium">{{ bug.title }}</td>
+
+                    <td>{{ bug.project.name }}</td>
+
+                    <td>
+                        <span class="badge 
+                            {% if bug.priority == 'High' %}bg-danger
+                            {% elif bug.priority == 'Medium' %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ bug.priority }}
+                        </span>
+                    </td>
+
+                    <td>
+                            <span class="status-badge 
+                                {% if bug.status == 'Open' %}status-open
+                                {% elif bug.status == 'In Progress' %}status-progress
+                                {% elif bug.status == 'Resolved' %}status-resolved
+                                {% elif bug.status == 'Reopened' %}status-reopen
+                                {% elif bug.status == 'Closed' %}status-closed
+                                {% endif %}">
+                                {{ bug.status }}
+                            </span>
+                    </td>
+
+                    <td>
+                        {% if bug.assigned_to %}
+                        <div class="d-flex align-items-center gap-2">
+
+                            {% if bug.assigned_to.profile_image %}
+                                <img src="{{ bug.assigned_to.profile_image.url }}"
+                                     class="user-img-sm">
+                            {% else %}
+                                <img src="https://via.placeholder.com/30"
+                                     class="user-img-sm">
+                            {% endif %}
+
+                            <span>{{ bug.assigned_to.username }}</span>
+
+                        </div>
+                        {% else %}
+                            <span class="text-muted">Unassigned</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+
+                            <a href="{% url 'bug_detail' bug.id %}"
+                               class="btn btn-sm btn-outline-dark">View</a>
+
+                            {% if user.role == 'tester' and bug.status == 'Resolved' %}
+                                <a href="{% url 'verify_bug' bug.id %}"
+                                   class="btn btn-sm btn-success">Verify</a>
+                            {% endif %}
+
+                            {% if user.role == 'manager' %}
+                                <a href="{% url 'assign_bug' bug.id %}" class="btn btn-sm btn-warning">
+                                    Assign
+                                </a>
+                            {% endif %}
+
+                            {% if user.role == 'developer' and bug.assigned_to == user %}
+                                <a href="{% url 'update_status' bug.id %}"
+                                   class="btn btn-sm btn-info">Update</a>
+                            {% endif %}
+
+                        </div>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- PAGINATION -->
+<div class="d-flex justify-content-center mt-4">
+    <ul class="pagination">
+
+        {% if bugs.has_previous %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?page={{ bugs.previous_page_number }}
+               {% if query %}&search={{ query }}{% endif %}
+               {% if request.GET.status %}&status={{ request.GET.status }}{% endif %}
+               {% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}">
+                Previous
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">{{ bugs.number }}</span>
+        </li>
+
+        {% if bugs.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?page={{ bugs.next_page_number }}
+               {% if query %}&search={{ query }}{% endif %}
+               {% if request.GET.status %}&status={{ request.GET.status }}{% endif %}
+               {% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}">
+                Next
+            </a>
+        </li>
+        {% endif %}
+
+    </ul>
+</div>
+
+<!-- 🎨 STYLE -->
+<style>
+
+.bug-list-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* TABLE */
+.bug-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.bug-table tr:hover {
+    background-color: #f9fafb;
+}
+
+/* SEARCH */
+.search-input {
+    border-radius: 8px;
+}
+
+/* USER IMAGE */
+.user-img-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* PAGINATION */
+.page-link {
+    border-radius: 6px;
+}
+
+/* CLEAN STATUS DESIGN */
+
+.status-badge {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    background-color: #f1f3f5;
+}
+
+/* subtle left border indicator */
+.status-open {
+    border-left: 4px solid #0d6efd;
+}
+
+.status-progress {
+    border-left: 4px solid #ffc107;
+}
+
+.status-resolved {
+    border-left: 4px solid #198754;
+}
+
+.status-reopen {
+    border-left: 4px solid #dc3545;
+}
+
+.status-closed {
+    border-left: 4px solid #6c757d;
+}
+
+</style>
+
+{% endblock %}

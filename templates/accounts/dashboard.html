@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+
+<h2 class="mb-4 fw-bold">
+    Dashboard 
+    <span style="font-size: 14px; font-weight: normal;">
+        ({{ user.role|title }})
+    </span>
+</h2>
+
+<!-- 🔥 PREMIUM CARDS -->
+<div class="row mb-4">
+
+    <!-- Total Bugs -->
+    <div class="col-md-4">
+        <div class="card shadow border-0 p-3 text-white bg-primary card-hover">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Total Bugs</h6>
+                    <h2>{{ total }}</h2>
+                </div>
+                <i class="bi bi-bug-fill fs-1"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Open Bugs -->
+    <div class="col-md-4">
+        <div class="card shadow border-0 p-3 text-white bg-warning card-hover">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>Open Bugs</h6>
+                    <h2>{{ open }}</h2>
+                </div>
+                <i class="bi bi-exclamation-circle-fill fs-1"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Closed Bugs -->
+    <div class="col-md-4">
+        <div class="card shadow border-0 p-3 text-white bg-success card-hover">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6>
+                        {% if user.role == 'developer' %}
+                            Resolved Bugs
+                        {% else %}
+                            Closed Bugs
+                        {% endif %}
+                    </h6>
+                    <h2>{{ closed }}</h2>
+                </div>
+                <i class="bi bi-check-circle-fill fs-1"></i>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 🔥 CHARTS -->
+<div class="row">
+
+    <!-- Status Chart -->
+    <div class="col-md-6">
+        <div class="card shadow border-0 p-3 card-hover">
+            <h5 class="text-center fw-bold">Bug Status</h5>
+            <div style="height:300px;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Priority Chart -->
+    <div class="col-md-6">
+        <div class="card shadow border-0 p-3 card-hover">
+            <h5 class="text-center fw-bold">Priority Distribution</h5>
+            <div style="height:300px;">
+                <canvas id="priorityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 🔥 STATUS CHART -->
+<script>
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+new Chart(statusCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Bugs'],
+        datasets: [
+            {
+                label: 'Open',
+                data: [{{ open }}],
+                backgroundColor: '#0d6efd'
+            },
+            {
+                label: 'In Progress',
+                data: [{{ in_progress }}],
+                backgroundColor: '#ffc107'
+            },
+            {
+                label: "{% if user.role == 'developer' %}Resolved{% else %}Closed{% endif %}",
+                data: [{{ closed }}],
+                backgroundColor: '#198754'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+
+<!-- 🔥 PRIORITY CHART -->
+<script>
+const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+
+new Chart(priorityCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Low', 'Medium', 'High'],
+        datasets: [{
+            data: [{{ low }}, {{ medium }}, {{ high }}],
+            backgroundColor: ['#0d6efd', '#ffc107', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+
+<!-- 🔥 ANIMATIONS + HOVER -->
+<style>
+.card-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 12px;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0px 10px 25px rgba(0,0,0,0.2);
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="assign-card">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">Assign Bug</h4>
+        <span class="badge bg-warning text-dark">Manager</span>
+    </div>
+
+    <!-- BUG TITLE -->
+    <div class="bug-box mb-3">
+        <strong>{{ bug.title }}</strong>
+        <p class="mb-0 text-muted small">{{ bug.description }}</p>
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-danger py-2">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- FORM -->
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- DROPDOWN -->
+        <div class="dropdown mb-3">
+
+            <button class="btn select-btn w-100 text-start dropdown-toggle"
+                    type="button" data-bs-toggle="dropdown" id="selectedUser">
+                🔍 Select Developer
+            </button>
+
+            <div class="dropdown-menu w-100 p-2 shadow-sm">
+
+                <!-- SEARCH -->
+                <input type="text" class="form-control mb-2"
+                       placeholder="Search developer..."
+                       onkeyup="filterUsers(this.value)">
+
+                <!-- USER LIST -->
+                <div id="userList">
+
+                    {% for dev in developers %}
+                    <div class="dropdown-item d-flex align-items-center gap-2 user-item"
+                         data-name="{{ dev.username|lower }}"
+                         onclick="selectUser(this, '{{ dev.id }}', '{{ dev.username }}')">
+
+                        {% if dev.profile_image %}
+                            <img src="{{ dev.profile_image.url }}" class="user-img">
+                        {% else %}
+                            <img src="https://via.placeholder.com/30" class="user-img">
+                        {% endif %}
+
+                        {{ dev.username }}
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- HIDDEN INPUT -->
+        <input type="hidden" name="developer" id="developerInput">
+
+        <!-- BUTTON -->
+        <button class="btn btn-dark w-100" onclick="return validateSelection()">
+            Assign Developer
+        </button>
+
+    </form>
+
+</div>
+
+<!-- JS -->
+<script>
+function filterUsers(query) {
+    query = query.toLowerCase();
+
+    const userList = document.getElementById('userList');
+    const items = Array.from(userList.children);
+
+    userList.innerHTML = "";
+
+    const matched = [];
+    const unmatched = [];
+
+    items.forEach(item => {
+        const name = item.getAttribute('data-name');
+
+        if (name.includes(query)) {
+            matched.push(item);
+        } else {
+            unmatched.push(item);
+        }
+    });
+
+    matched.forEach(item => {
+        item.style.display = 'flex';
+        userList.appendChild(item);
+    });
+
+    unmatched.forEach(item => {
+        item.style.display = 'none';
+        userList.appendChild(item);
+    });
+}
+
+function selectUser(element, id, name) {
+    document.getElementById('developerInput').value = id;
+    document.getElementById('selectedUser').innerText = "👤 " + name;
+
+    document.querySelectorAll('.user-item').forEach(el => {
+        el.classList.remove('active-user');
+    });
+
+    element.classList.add('active-user');
+
+    const dropdown = bootstrap.Dropdown.getInstance(document.getElementById('selectedUser'));
+    dropdown.hide();
+}
+
+function validateSelection() {
+    const dev = document.getElementById('developerInput').value;
+
+    if (!dev) {
+        alert("⚠️ Please select a developer!");
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+<!-- STYLE -->
+<style>
+
+.assign-card {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.bug-box {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.select-btn {
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.user-item {
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.user-item:hover {
+    background-color: #f1f1f1;
+}
+
+.active-user {
+    background-color: #212529;
+    color: white;
+}
+
+.user-img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.dropdown-toggle::after {
+    display: none !important;
+}
+
+</style>
+
+{% endblock %}

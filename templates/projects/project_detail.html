@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="project-card">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">{{ project.name }}</h4>
+        <span class="badge bg-dark">Project</span>
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="project-desc mb-4">
+        <p class="mb-0">{{ project.description }}</p>
+    </div>
+
+    <!-- BUG LIST -->
+    <h5 class="fw-semibold mb-3">Bugs</h5>
+
+    <div class="table-responsive">
+        <table class="table align-middle project-table">
+
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Assigned</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for bug in bugs %}
+                <tr>
+
+                    <td class="fw-medium">{{ bug.title }}</td>
+
+                    <!-- STATUS (clean style) -->
+                    <td>
+                        <span class="status-badge 
+                            {% if bug.status == 'Open' %}status-open
+                            {% elif bug.status == 'In Progress' %}status-progress
+                            {% elif bug.status == 'Resolved' %}status-resolved
+                            {% elif bug.status == 'Reopened' %}status-reopen
+                            {% elif bug.status == 'Closed' %}status-closed
+                            {% endif %}">
+                            {{ bug.status }}
+                        </span>
+                    </td>
+
+                    <!-- PRIORITY -->
+                    <td>
+                        <span class="badge 
+                            {% if bug.priority == 'High' %}bg-danger
+                            {% elif bug.priority == 'Medium' %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ bug.priority }}
+                        </span>
+                    </td>
+
+                    <!-- ASSIGNED -->
+                    <td>
+                        {% if bug.assigned_to %}
+                            <div class="d-flex align-items-center gap-2">
+
+                                {% if bug.assigned_to.profile_image %}
+                                    <img src="{{ bug.assigned_to.profile_image.url }}"
+                                         class="user-img-sm">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/30"
+                                         class="user-img-sm">
+                                {% endif %}
+
+                                <span>{{ bug.assigned_to.username }}</span>
+
+                            </div>
+                        {% else %}
+                            <span class="text-muted">Unassigned</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">
+                        No bugs found in this project
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- 🎨 STYLE -->
+<style>
+
+.project-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* DESCRIPTION */
+.project-desc {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+/* TABLE */
+.project-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.project-table tr:hover {
+    background-color: #f9fafb;
+}
+
+/* USER IMAGE */
+.user-img-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* STATUS (same as bug list) */
+.status-badge {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    background-color: #f1f3f5;
+}
+
+.status-open { border-left: 4px solid #0d6efd; }
+.status-progress { border-left: 4px solid #ffc107; }
+.status-resolved { border-left: 4px solid #198754; }
+.status-reopen { border-left: 4px solid #dc3545; }
+.status-closed { border-left: 4px solid #6c757d; }
+
+</style>
+
+{% endblock %}

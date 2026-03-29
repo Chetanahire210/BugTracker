@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="bug-card">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">{{ bug.title }}</h4>
+        <span class="badge bg-dark">#{{ bug.id }}</span>
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="bug-section mb-3">
+        <p class="mb-1 text-muted">Description</p>
+        <p class="mb-0">{{ bug.description }}</p>
+    </div>
+
+    <!-- SCREENSHOT -->
+    {% if bug.screenshot %}
+    <div class="mb-3 text-center">
+        <img src="{{ bug.screenshot.url }}" class="bug-img">
+    </div>
+    {% endif %}
+
+    <!-- META INFO -->
+    <div class="d-flex gap-3 mb-3 flex-wrap">
+
+        <span class="badge bg-primary">Status: {{ bug.status }}</span>
+
+        <span class="badge bg-secondary">
+            Reported by: {{ bug.created_by.username }}
+        </span>
+
+    </div>
+
+</div>
+
+<!-- 🔥 TIMELINE -->
+<div class="bug-card mt-3">
+
+    <h5 class="fw-semibold mb-3">Activity Timeline</h5>
+
+    {% for act in bug.activity_set.all|dictsortreversed:"created_at" %}
+    <div class="timeline-item mb-3">
+
+        <div class="timeline-dot"></div>
+
+        <div class="timeline-content">
+            <div class="d-flex justify-content-between">
+                <strong>{{ act.user.username }}</strong>
+                <small class="text-muted">{{ act.created_at }}</small>
+            </div>
+
+            <p class="mb-0">{{ act.action }}</p>
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+<!-- 🔥 COMMENTS -->
+<div class="bug-card mt-3">
+
+    <h5 class="fw-semibold mb-3">Comments</h5>
+
+    {% for comment in comments %}
+        {% if comment.comment_type == 'general' %}
+
+        <div class="comment-item d-flex mb-3">
+
+            {% if comment.user.profile_image %}
+                <img src="{{ comment.user.profile_image.url }}" class="comment-img">
+            {% else %}
+                <img src="https://via.placeholder.com/40" class="comment-img">
+            {% endif %}
+
+            <div class="comment-box">
+
+                <div class="d-flex justify-content-between">
+                    <strong>{{ comment.user.username }}</strong>
+                    <small class="text-muted">{{ comment.created_at }}</small>
+                </div>
+
+                <p class="mb-1">{{ comment.text }}</p>
+
+                {% if comment.file %}
+                    <a href="{{ comment.file.url }}" target="_blank" class="attachment-link">
+                        📎 View Attachment
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+    {% empty %}
+        <p class="text-muted">No comments yet.</p>
+    {% endfor %}
+
+</div>
+
+<!-- 🔥 TESTER FEEDBACK -->
+<div class="bug-card mt-3">
+
+    <h5 class="fw-semibold mb-3 text-danger">Tester Feedback</h5>
+
+    {% for comment in bug.comment_set.all %}
+        {% if comment.user.role == 'tester' %}
+
+        <div class="feedback-box">
+
+            <strong>{{ comment.user.username }} (Tester)</strong>
+            <p class="mb-0">{{ comment.text }}</p>
+
+        </div>
+
+        {% endif %}
+    {% empty %}
+        <p class="text-muted">No tester feedback.</p>
+    {% endfor %}
+
+</div>
+
+<!-- 🔥 ADD COMMENT -->
+<div class="bug-card mt-3">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <textarea name="text" class="form-control mb-2 comment-input"
+                  placeholder="Write a comment..."></textarea>
+
+        <button class="btn btn-dark w-100">Post Comment</button>
+
+    </form>
+
+</div>
+
+<!-- 🎨 STYLE -->
+<style>
+
+.bug-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* IMAGE */
+.bug-img {
+    max-width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* SECTION */
+.bug-section {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+/* TIMELINE */
+.timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.timeline-dot {
+    width: 10px;
+    height: 10px;
+    background-color: #212529;
+    border-radius: 50%;
+    margin-top: 6px;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+    width: 100%;
+}
+
+/* COMMENTS */
+.comment-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+    object-fit: cover;
+}
+
+.comment-box {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.attachment-link {
+    font-size: 13px;
+    text-decoration: none;
+}
+
+/* FEEDBACK */
+.feedback-box {
+    background: #fff3f3;
+    border-left: 4px solid red;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+/* INPUT */
+.comment-input {
+    border-radius: 8px;
+}
+
+</style>
+
+{% endblock %}

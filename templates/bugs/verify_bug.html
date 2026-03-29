@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="verify-card">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">Verify Bug</h4>
+        <span class="badge bg-dark">Tester</span>
+    </div>
+
+    <!-- BUG TITLE -->
+    <div class="bug-box mb-3">
+        <strong>{{ bug.title }}</strong>
+    </div>
+
+    {% if bug.status == "Resolved" or bug.status == "Closed" %}
+
+        {% if latest_comment %}
+
+        <!-- 🔥 RESOLUTION -->
+        <div class="resolution-box mb-4">
+
+            <h6 class="fw-semibold mb-2">Developer Resolution</h6>
+
+            <div class="resolution-card">
+
+                <div class="d-flex justify-content-between">
+                    <strong>{{ latest_comment.user.username }}</strong>
+                    <small class="text-muted">{{ latest_comment.created_at }}</small>
+                </div>
+
+                <p class="mt-2">{{ latest_comment.text }}</p>
+
+                {% if latest_comment.file %}
+                    <a href="{{ latest_comment.file.url }}" target="_blank"
+                       class="btn btn-sm btn-outline-dark">
+                        📎 View Attachment
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+            <p class="text-muted">No comments added by developer.</p>
+        {% endif %}
+
+    {% endif %}
+
+    <!-- 🔥 ACTION FORM -->
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="d-flex gap-2">
+
+            <button name="action" value="approve"
+                    class="btn btn-success w-50">
+                ✔ Approve
+            </button>
+
+            <button type="button"
+                    class="btn btn-danger w-50"
+                    onclick="showRejectBox()">
+                ✖ Reject
+            </button>
+
+        </div>
+
+        <!-- 🔥 REJECT BOX -->
+        <div id="rejectBox" class="mt-3" style="display:none;">
+
+            <textarea name="reject_comment"
+                      class="form-control input-field mb-2"
+                      placeholder="Write reason for rejection..."></textarea>
+
+            <button name="action" value="reject"
+                    class="btn btn-danger w-100">
+                Submit Rejection
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- JS -->
+<script>
+function showRejectBox() {
+    document.getElementById("rejectBox").style.display = "block";
+}
+</script>
+
+<!-- 🎨 STYLE -->
+<style>
+
+.verify-card {
+    max-width: 550px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+/* BUG BOX */
+.bug-box {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+/* RESOLUTION */
+.resolution-box {
+    border-left: 4px solid #198754;
+    padding-left: 10px;
+}
+
+.resolution-card {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+/* INPUT */
+.input-field {
+    border-radius: 8px;
+    padding: 10px;
+}
+
+/* BUTTON */
+.btn {
+    border-radius: 8px;
+}
+
+</style>
+
+{% endblock %}

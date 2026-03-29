@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="project-card">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">Create Project</h4>
+        <span class="badge bg-dark">Manager</span>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- PROJECT NAME -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">Project Name</label>
+            <input type="text" name="name"
+                   placeholder="Enter project name"
+                   class="form-control input-field" required>
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="mb-4">
+            <label class="form-label fw-medium">Description</label>
+            <textarea name="description"
+                      placeholder="Describe the project..."
+                      class="form-control input-field"
+                      rows="4"></textarea>
+        </div>
+
+        <!-- BUTTON -->
+        <button class="btn btn-dark w-100 submit-btn">
+            🚀 Create Project
+        </button>
+
+    </form>
+
+</div>
+
+<!-- 🎨 STYLE -->
+<style>
+
+.project-card {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+/* INPUT */
+.input-field {
+    border-radius: 8px;
+    padding: 10px;
+    transition: 0.2s;
+}
+
+.input-field:focus {
+    border-color: #212529;
+    box-shadow: none;
+}
+
+/* BUTTON */
+.submit-btn {
+    border-radius: 8px;
+    padding: 10px;
+    font-weight: 500;
+}
+
+/* LABEL */
+.form-label {
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+</style>
+
+{% endblock %}

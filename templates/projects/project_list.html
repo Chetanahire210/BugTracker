@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="project-list-card">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">Projects</h4>
+
+        <a href="{% url 'create_project' %}" class="btn btn-dark">
+            ➕ Create Project
+        </a>
+    </div>
+
+    <!-- SEARCH -->
+    <form method="GET" class="d-flex mb-3 gap-2">
+        <input type="text" name="search" value="{{ query|default:'' }}"
+               placeholder="🔍 Search projects..."
+               class="form-control search-input">
+
+        <button class="btn btn-dark px-4">
+            Search
+        </button>
+    </form>
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+        <table class="table align-middle project-table">
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Total Bugs</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for project in projects %}
+                <tr>
+
+                    <td>
+                        <a href="{% url 'project_detail' project.id %}"
+                           class="project-link fw-medium">
+                            {{ project.name }}
+                        </a>
+                    </td>
+
+                    <td class="text-muted">
+                        {{ project.description|truncatewords:12 }}
+                    </td>
+
+                    <td>
+                        <span class="bug-count">
+                            {{ project.bug_count }}
+                        </span>
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted">
+                        No projects found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- PAGINATION -->
+<div class="d-flex justify-content-center mt-4">
+    <ul class="pagination">
+
+        {% if projects.has_previous %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?page={{ projects.previous_page_number }}
+               {% if query %}&search={{ query }}{% endif %}">
+                Previous
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">{{ projects.number }}</span>
+        </li>
+
+        {% if projects.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+               href="?page={{ projects.next_page_number }}
+               {% if query %}&search={{ query }}{% endif %}">
+                Next
+            </a>
+        </li>
+        {% endif %}
+
+    </ul>
+</div>
+
+<!-- 🎨 STYLE -->
+<style>
+
+.project-list-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* TABLE */
+.project-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.project-table tr:hover {
+    background-color: #f9fafb;
+}
+
+/* SEARCH */
+.search-input {
+    border-radius: 8px;
+}
+
+/* PROJECT LINK */
+.project-link {
+    text-decoration: none;
+    color: black;
+}
+
+.project-link:hover {
+    text-decoration: underline;
+}
+
+/* BUG COUNT */
+.bug-count {
+    background: #f1f3f5;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* PAGINATION */
+.page-link {
+    border-radius: 6px;
+}
+
+</style>
+
+{% endblock %}
